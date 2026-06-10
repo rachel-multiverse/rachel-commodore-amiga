@@ -5,49 +5,8 @@
 
         section code,code
 
-; -----------------------------------------------------------------------------
-; Process game state from received message
-; -----------------------------------------------------------------------------
-process_game_state:
-        lea     net_buffers+64+PAYLOAD_START,a0
-
-        ; Byte 0: Current player index
-        move.b  (a0)+,current_turn
-
-        ; Byte 1: Our player index
-        move.b  (a0)+,my_index
-
-        ; Byte 2: Discard top card
-        move.b  (a0)+,discard_top
-
-        ; Byte 3: Current suit
-        move.b  (a0)+,current_suit
-
-        ; Byte 4: Draw count (for 2s)
-        move.b  (a0)+,draw_count
-
-        ; Byte 5: Hand count
-        move.b  (a0)+,d0
-        and.w   #$FF,d0
-        move.w  d0,hand_count
-
-        ; Bytes 6-25: Hand cards (up to 20)
-        lea     hand_cards,a1
-        moveq   #19,d1
-pgs_hand:
-        move.b  (a0)+,(a1)+
-        dbf     d1,pgs_hand
-
-        ; Clear selection
-        lea     hand_selected,a1
-        moveq   #19,d1
-pgs_sel:
-        clr.b   (a1)+
-        dbf     d1,pgs_sel
-
-        ; Reset cursor
-        clr.w   hand_cursor
-        rts
+; GAME_STATE / WELCOME / hand decoding lives in rubp.asm (process_game_state,
+; parse_welcome, parse_cards). This module owns rendering and input only.
 
 ; -----------------------------------------------------------------------------
 ; Render complete game screen
@@ -255,9 +214,26 @@ lbl_waiting:
 discard_top:
         ds.b    1
 current_suit:
-        ds.b    1
+        ds.b    1               ; active suit nomination (GAME_STATE @3)
 draw_count:
-        ds.b    1
+        ds.b    1               ; pending draws (GAME_STATE @4)
+direction:
+        ds.b    1               ; 0=clockwise, 1=counter-clockwise (GAME_STATE @1)
+pending_skips:
+        ds.b    1               ; pending skips (GAME_STATE @5)
+deck_count:
+        ds.b    1               ; cards left in deck (GAME_STATE @6)
+is_game_over:
+        ds.b    1               ; 0=playing, 1=over (GAME_STATE @15)
+winner_index:
+        ds.b    1               ; winner seat, 0xFF none (GAME_STATE @16)
+player_count:
+        ds.b    1               ; total players (WELCOME @4)
+conn_state:
+        ds.b    1               ; CONN_* connection state
+        even
+player_counts:
+        ds.b    8               ; card count per player (GAME_STATE @7-14)
         even
 hand_count:
         ds.w    1

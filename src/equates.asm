@@ -66,14 +66,14 @@ CSI                 equ $9B           ; ANSI CSI
 SCREEN_COLS         equ 80
 SCREEN_ROWS         equ 25
 
-; Message types
-MSG_HELLO           equ $01
-MSG_GAME_STATE      equ $02
-MSG_PLAY_CARD       equ $03
-MSG_DRAW_CARD       equ $04
-MSG_PLAYER_WON      equ $05
-MSG_HEARTBEAT       equ $06
-MSG_ERROR           equ $07
+; Message types (RUBP v1)
+MSG_HELLO           equ $01             ; C->H: connect / slot claim
+MSG_WELCOME         equ $02             ; H->C: slot assigned
+MSG_GAME_START      equ $03             ; H->C: initial hand (private)
+MSG_PLAY_CARD       equ $04             ; C->H: play one or more cards
+MSG_DRAW_CARD       equ $05             ; C->H: draw
+MSG_CARD_DRAWN      equ $06             ; H->C: cards just drawn (private)
+MSG_GAME_STATE      equ $07             ; H->C: public state summary
 
 ; RUBP constants
 RUBP_VERSION        equ $01
@@ -81,6 +81,16 @@ HEADER_SIZE         equ 16
 PAYLOAD_SIZE        equ 48
 MESSAGE_SIZE        equ 64
 PAYLOAD_START       equ 16
+
+; RachelSpec version this client speaks (negotiated via HELLO/WELCOME)
+SPEC_VERSION_HI     equ $00
+SPEC_VERSION_LO     equ $01
+
+; Connection states
+CONN_DISCONNECTED   equ 0
+CONN_HANDSHAKE      equ 1
+CONN_WAITING        equ 2               ; got WELCOME, waiting for GAME_START
+CONN_PLAYING        equ 3
 
 ; Key codes
 KEY_LEFT            equ 'O'

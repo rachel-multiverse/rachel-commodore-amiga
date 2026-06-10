@@ -50,26 +50,42 @@ conn_ok:
 main_loop:
         bsr     net_recv
         tst.w   d0
-        bne.s   ml_no_msg
+        bne     ml_input
 
         bsr     rubp_validate
         tst.w   d0
-        bne.s   ml_no_msg
+        bne     ml_input
 
         bsr     get_message_type
-        cmp.b   #MSG_GAME_STATE,d0
-        bne.s   ml_check_end
+        cmp.b   #MSG_WELCOME,d0
+        bne.s   ml_not_welcome
+        bsr     parse_welcome
+        bra     ml_input
 
+ml_not_welcome:
+        cmp.b   #MSG_GAME_START,d0
+        bne.s   ml_not_start
+        moveq   #0,d0                   ; replace hand
+        bsr     parse_cards
+        bsr     render_game
+        bra     ml_input
+
+ml_not_start:
+        cmp.b   #MSG_CARD_DRAWN,d0
+        bne.s   ml_not_drawn
+        moveq   #1,d0                   ; append to hand
+        bsr     parse_cards
+        bsr     render_game
+        bra     ml_input
+
+ml_not_drawn:
+        cmp.b   #MSG_GAME_STATE,d0
+        bne     ml_input
         bsr     process_game_state
         bsr     render_game
-        bra.s   ml_input
+        tst.b   is_game_over            ; GAME_STATE signals end-of-game
+        bne     game_over
 
-ml_check_end:
-        cmp.b   #MSG_PLAYER_WON,d0
-        bne.s   ml_no_msg
-        bra     game_over
-
-ml_no_msg:
 ml_input:
         move.b  current_turn,d0
         move.b  my_index,d1
@@ -94,7 +110,7 @@ ml_input:
         beq.s   ml_draw
         cmp.b   #'d',d0
         beq.s   ml_draw
-        bra.s   main_loop
+        bra     main_loop
 
 ml_left:
         bsr     cursor_left
@@ -120,6 +136,7 @@ ml_play:
         bra     main_loop
 
 ml_draw:
+        moveq   #0,d0                   ; reason: cannot play
         bsr     send_draw
         bra     main_loop
 
@@ -143,9 +160,15 @@ wfg_loop:
         tst.w   d0
         bne.s   wfg_loop
         bsr     get_message_type
-        cmp.b   #MSG_GAME_STATE,d0
+        cmp.b   #MSG_WELCOME,d0
+        bne.s   wfg_not_welcome
+        bsr     parse_welcome
+        bra.s   wfg_loop
+wfg_not_welcome:
+        cmp.b   #MSG_GAME_START,d0       ; initial hand dealt -> start playing
         bne.s   wfg_loop
-        bsr     process_game_state
+        moveq   #0,d0
+        bsr     parse_cards
         rts
 
 ; -----------------------------------------------------------------------------
