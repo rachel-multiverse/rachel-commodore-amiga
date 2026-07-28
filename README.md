@@ -33,7 +33,9 @@ Amiga = `0x00B1` (177)
 
 ## Protocol
 
-Uses RUBP (Rachel Universal Binary Protocol) - 64-byte fixed messages.
+Uses RUBP (Rachel Unified Binary Protocol) - 64-byte fixed messages.
+
+Full specification: [rachel-multiverse/protocol](https://github.com/rachel-multiverse/protocol) — also rendered at <https://rachel.stevehill.xyz/protocol>.
 
 ## About the Amiga
 
