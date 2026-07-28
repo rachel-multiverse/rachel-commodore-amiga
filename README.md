@@ -29,7 +29,7 @@ This produces `build/rachel` (Amiga executable).
 
 ## Platform ID
 
-Amiga = `0x00B1` (177)
+Amiga = `0x0005` (5)
 
 ## Protocol
 
