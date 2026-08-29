@@ -16,17 +16,17 @@ Two phases:
     check each extracted value against the same vector decoded at the spec's
     offsets (an independent oracle: a parser reading the wrong offset fails).
 
-The harness is a normal AmigaDOS executable on a bootable disk (built with
-xdftool). KS 1.3 boots the disk, the startup-sequence runs the harness, it
+The harness is a normal AmigaDOS executable on a bootable disk (mastered with
+Build198x). KS 1.3 boots the disk, the startup-sequence runs the harness, it
 writes every test result into a fixed RAM capture region and busy-loops, and
 the shell's memory_read pulls each region back.
 
 Exit status is non-zero on any BUG / UNEXPECTED / decoder mismatch.
 
 Usage:  python3 run.py
-Needs: vasmm68k_mot (vasm), amitools (python3 -m amitools.tools.xdftool), and
+Needs: vasmm68k_mot, build198x, and
        emu198x-amiga (set EMU198X_AMIGA, or it defaults to
-       ~/Projects/198x/Emu198x/target/debug/emu198x-amiga) plus the KS 1.3 ROM
+       ~/Projects/198x/Emu198x/emu198x/target/debug/emu198x-amiga) plus the KS 1.3 ROM
        under ~/.emu198x/roms/commodore-amiga.
 """
 import hashlib
@@ -44,8 +44,9 @@ ADF = os.path.join(BUILD, "harness.adf")
 SCRIPT = os.path.join(BUILD, "session.json")
 EMU = os.environ.get(
     "EMU198X_AMIGA",
-    os.path.expanduser("~/Projects/198x/Emu198x/target/debug/emu198x-amiga"),
+    os.path.expanduser("~/Projects/198x/Emu198x/emu198x/target/debug/emu198x-amiga"),
 )
+BUILD198X = os.environ.get("BUILD198X", "build198x")
 # KS 1.3 boots, then DOS runs the startup-sequence and our harness. Generous
 # headroom so a slow boot still reaches the harness before we read.
 BOOT_FRAMES = 900
@@ -60,7 +61,7 @@ KNOWN = {
     "hello": {
         # The player name is user data; the client sends its own ("AMIGA").
         **{o: ("OK-NAME", "player name vs fixture's 'Alice' (user data)") for o in range(16, 32)},
-        33: ("OK-PLATFORM", "platform ID 0x00B1 (Amiga) vs fixture's 0x0031 (iOS)"),
+        33: ("OK-PLATFORM", "platform ID 0x0005 (Amiga) vs fixture's 0x0031 (iOS)"),
         # specVersion (34/35) is now emitted; reconnectToken stays a gap (no reclaim).
         **{o: ("GAP", "reconnectToken not emitted (no reconnect support)") for o in range(36, 44)},
     },
@@ -106,19 +107,14 @@ def assemble():
 
 
 def build_adf():
-    # Fresh bootable OFS disk: format, install the KS boot block, drop the
-    # harness in the root, and a startup-sequence that runs it.
-    seq = os.path.join(BUILD, "startup-sequence")
-    with open(seq, "w") as f:
-        f.write("harness\n")
-    if os.path.exists(ADF):
-        os.remove(ADF)
+    # Build198x owns native-media mastering: hunk executable -> bootable OFS ADF.
     subprocess.run(
-        ["python3", "-m", "amitools.tools.xdftool", ADF,
-         "format", "Rachel", "+", "boot", "install",
-         "+", "write", EXE, "harness",
-         "+", "makedir", "s",
-         "+", "write", seq, "s/startup-sequence"],
+        [BUILD198X, "adf", "master", EXE, "-o", ADF,
+         "--volume", "Rachel", "--name", "harness"],
+        cwd=HERE, check=True, capture_output=True, text=True,
+    )
+    subprocess.run(
+        [BUILD198X, "adf", "verify", ADF],
         cwd=HERE, check=True, capture_output=True, text=True,
     )
 
@@ -257,6 +253,10 @@ def main():
     print(f"RUBP codec conformance — Amiga client vs {fixtures['fixture']}\n")
     gen_vectors_inc(fixtures)
     assemble()
+    if "--assemble-only" in sys.argv:
+        build_adf()
+        print("RESULT: conformance harness assembled and ADF verified (emulator run skipped).")
+        return
     build_adf()
     got = capture()
     failed = check_encoders(fixtures, got)

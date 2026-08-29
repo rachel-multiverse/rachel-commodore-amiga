@@ -1,0 +1,65 @@
+name: Amiga CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: amiga-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out client
+        uses: actions/checkout@v6
+
+      - name: Check out canonical protocol
+        uses: actions/checkout@v6
+        with:
+          repository: rachel-multiverse/protocol
+          path: canonical-protocol
+
+      - name: Check out pinned vasm source
+        uses: actions/checkout@v6
+        with:
+          repository: Leffmann/vasm
+          ref: 685a87e5ed14285350ccdb6581c9771bc8df6c7d
+          path: toolchain/vasm
+
+      - name: Check out pinned Build198x
+        uses: actions/checkout@v6
+        with:
+          repository: build198x/build198x
+          ref: 9fbc9b817e5cf16542bad9b9ff6878bdc9d244e1
+          path: toolchain/build198x
+
+      - name: Build vasm
+        run: |
+          make -C toolchain/vasm CPU=m68k SYNTAX=mot
+          echo "$GITHUB_WORKSPACE/toolchain/vasm" >> "$GITHUB_PATH"
+
+      - name: Build Build198x
+        run: cargo build --locked --manifest-path toolchain/build198x/Cargo.toml --package build198x
+
+      - name: Verify protocol fixture is current
+        run: cmp conformance/rubp-messages-v1.json canonical-protocol/specs/fixtures/rubp-messages-v1.json
+
+      - name: Build client
+        run: make
+
+      - name: Check conformance harness
+        env:
+          BUILD198X: ${{ github.workspace }}/toolchain/build198x/target/debug/build198x
+        run: python3 conformance/run.py --assemble-only
+
+      - name: Check Python
+        run: python3 -m compileall -q conformance

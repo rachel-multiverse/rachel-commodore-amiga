@@ -34,7 +34,7 @@ set_cursor:
         addq.w  #1,d0
         bsr     write_decimal
 
-        move.b  #';',(a0)+
+        move.b  #$3b,(a0)+              ; semicolon
 
         ; Column (1-based)
         move.w  cursor_x,d0

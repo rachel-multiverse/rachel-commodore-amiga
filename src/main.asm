@@ -268,4 +268,3 @@ cursor_y:
         ds.w    1
 
         even
-        end

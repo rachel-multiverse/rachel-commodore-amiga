@@ -1,18 +1,22 @@
 # Rachel Amiga Client
 
+[![Amiga CI](https://github.com/rachel-multiverse/rachel-commodore-amiga/actions/workflows/ci.yml/badge.svg)](https://github.com/rachel-multiverse/rachel-commodore-amiga/actions/workflows/ci.yml)
+
 A client for the Rachel card game for the Commodore Amiga, written in 68000 assembly.
 
 ## Requirements
 
 - **Hardware**: Amiga 500, 1000, 2000, or later (Kickstart 1.3+)
 - **Networking**: Serial port + WiFi modem
-- **Assembler**: vasm (68000 cross-assembler)
+- **Assembler**: vasm, pending [Asm198x repeated-section compatibility](https://github.com/asm198x/asm198x/issues/409)
+- **Disk mastering**: [Build198x](https://github.com/build198x/build198x) for conformance ADFs
 
 ## Building
 
 ```bash
 make clean
 make
+make conformance # Run RUBP codec checks under Emu198x
 ```
 
 This produces `build/rachel` (Amiga executable).

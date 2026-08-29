@@ -1,5 +1,5 @@
 # Rachel Amiga Client Makefile
-# Uses vasm (68000 assembler)
+# Uses vasm until Asm198x can coalesce repeated named sections (#409)
 
 VASM ?= vasmm68k_mot
 VASM_FLAGS = -Fhunkexe -kick1hunks -nowarn=62
@@ -9,11 +9,14 @@ SRC_DIR = src
 
 TARGET = $(BUILD_DIR)/rachel
 
-.PHONY: all clean
+.PHONY: all conformance clean
 
 all: $(BUILD_DIR) $(TARGET)
 	@echo "Built: $(TARGET)"
 	@ls -la $(TARGET)
+
+conformance:
+	python3 conformance/run.py
 
 $(BUILD_DIR):
 	mkdir -p $(BUILD_DIR)

@@ -5,7 +5,7 @@
 
 ; Platform identification
 PLATFORM_ID_HI  equ $00
-PLATFORM_ID_LO  equ $05             ; 5 = Amiga
+PLATFORM_ID_LO  equ $05             ; canonical RUBP Amiga ID
 
 ; Exec library offsets (negative from ExecBase)
 _LVOOpenLibrary     equ -552

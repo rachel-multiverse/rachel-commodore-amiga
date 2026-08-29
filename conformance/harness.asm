@@ -225,4 +225,3 @@ hand_cursor:    ds.w    1
 hand_cards:     ds.b    20
 hand_selected:  ds.b    20
         even
-        end
