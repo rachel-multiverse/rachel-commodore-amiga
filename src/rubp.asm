@@ -82,7 +82,7 @@ sh_copy:
         move.b  #SPEC_VERSION_HI,net_buffers+PAYLOAD_START+18  ; specVersion @18-19
         move.b  #SPEC_VERSION_LO,net_buffers+PAYLOAD_START+19
 
-        bsr     net_send
+        jsr     net_send
         rts
 
 ; -----------------------------------------------------------------------------
@@ -120,7 +120,7 @@ spc_done:
         lea     net_buffers+PAYLOAD_START+36,a1       ; Flags @36 + hash @37-44
         bsr     write_obs_hash
 
-        bsr     net_send
+        jsr     net_send
         rts
 
 ; -----------------------------------------------------------------------------
@@ -139,7 +139,7 @@ send_draw:
         lea     net_buffers+PAYLOAD_START+4,a1         ; Flags @4 + hash @5-12
         bsr     write_obs_hash
 
-        bsr     net_send
+        jsr     net_send
         rts
 
 ; -----------------------------------------------------------------------------

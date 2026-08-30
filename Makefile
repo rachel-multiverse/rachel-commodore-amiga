@@ -9,11 +9,14 @@ SRC_DIR = src
 
 TARGET = $(BUILD_DIR)/rachel
 
-.PHONY: all conformance clean
+.PHONY: all test conformance clean
 
 all: $(BUILD_DIR) $(TARGET)
 	@echo "Built: $(TARGET)"
 	@ls -la $(TARGET)
+
+test:
+	python3 -m unittest discover -s tests -p 'test_*.py'
 
 conformance:
 	python3 conformance/run.py

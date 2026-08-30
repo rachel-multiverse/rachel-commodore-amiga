@@ -17,7 +17,7 @@ do_connect:
         lea     msg_connecting,a0
         bsr     print_string
 
-        bsr     net_connect
+        jsr     net_connect
         rts
 
 ; -----------------------------------------------------------------------------

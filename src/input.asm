@@ -60,8 +60,7 @@ gk_none:
         rts
 
 ; -----------------------------------------------------------------------------
-; Input IP address
-; Stores result in ip_addr buffer
+; Input server address as HOST:PORT into server_address.
 ; -----------------------------------------------------------------------------
 input_ip_address:
         bsr     display_clear
@@ -75,15 +74,41 @@ input_ip_address:
         move.w  #20,cursor_x
         bsr     set_cursor
 
-        ; Default IP
-        move.b  #192,ip_addr
-        move.b  #168,ip_addr+1
-        move.b  #1,ip_addr+2
-        move.b  #100,ip_addr+3
-
-        lea     ip_default,a0
-        bsr     print_string
-        bsr     wait_key
+        lea     server_address,a2
+        moveq   #0,d4
+ipa_read:
+        move.l  _DOSBase,a6
+        move.l  _stdin,d1
+        lea     key_buffer,a0
+        move.l  a0,d2
+        moveq   #1,d3
+        jsr     _LVORead(a6)
+        tst.l   d0
+        ble.s   ipa_done
+        move.b  key_buffer,d0
+        cmp.b   #13,d0
+        beq.s   ipa_done
+        cmp.b   #10,d0
+        beq.s   ipa_done
+        cmp.b   #8,d0
+        beq.s   ipa_backspace
+        cmp.b   #127,d0
+        beq.s   ipa_backspace
+        cmp.b   #32,d0
+        bcs.s   ipa_read
+        cmp.w   #63,d4
+        bcc.s   ipa_read
+        move.b  d0,(a2)+
+        addq.w  #1,d4
+        bra.s   ipa_read
+ipa_backspace:
+        tst.w   d4
+        beq.s   ipa_read
+        subq.l  #1,a2
+        subq.w  #1,d4
+        bra.s   ipa_read
+ipa_done:
+        clr.b   (a2)
         rts
 
 ; -----------------------------------------------------------------------------
@@ -92,15 +117,13 @@ input_ip_address:
         section data,data
 
 ip_prompt:
-        dc.b    "Enter server IP address:",0
-ip_default:
-        dc.b    "192.168.1.100",0
+        dc.b    "Enter Rachel server HOST:PORT:",0
         even
 
         section bss,bss
 
-ip_addr:
-        ds.b    4
+server_address:
+        ds.b    64
 key_buffer:
         ds.b    4
         even

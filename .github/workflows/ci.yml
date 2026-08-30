@@ -56,10 +56,13 @@ jobs:
       - name: Build client
         run: make
 
+      - name: Check transport regressions
+        run: make test
+
       - name: Check conformance harness
         env:
           BUILD198X: ${{ github.workspace }}/toolchain/build198x/target/debug/build198x
         run: python3 conformance/run.py --assemble-only
 
       - name: Check Python
-        run: python3 -m compileall -q conformance
+        run: python3 -m compileall -q conformance tests

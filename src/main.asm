@@ -31,7 +31,9 @@ start:
 
         bsr     display_init
         bsr     input_init
-        bsr     net_init
+        jsr     net_init
+        tst.w   d0
+        bne     conn_failed
         bsr     rubp_init
 
         bsr     display_title
@@ -48,7 +50,7 @@ conn_ok:
         bsr     wait_for_game
 
 main_loop:
-        bsr     net_recv
+        jsr     net_recv
         tst.w   d0
         bne     ml_input
 
@@ -153,7 +155,7 @@ wait_for_game:
         bsr     print_string
 
 wfg_loop:
-        bsr     net_recv
+        jsr     net_recv
         tst.w   d0
         bne.s   wfg_loop
         bsr     rubp_validate
@@ -198,7 +200,7 @@ game_over:
 ; Quit game
 ; -----------------------------------------------------------------------------
 quit_game:
-        bsr     net_close
+        jsr     net_close
 
         ; Close DOS library
         move.l  _ExecBase,a6
@@ -237,7 +239,7 @@ msg_game_over:
         include "rubp.asm"
         include "game.asm"
         include "connect.asm"
-        include "net/serial.asm"
+        include "net/serial_real.asm"
 
 ; -----------------------------------------------------------------------------
 ; BSS Section
