@@ -279,7 +279,7 @@ ser_name:
 at_cipstart:
         dc.b    "AT+CIPSTART=",34,"TCP",34,",",34,0
 at_port:
-        dc.b    34,",8765",13,0
+        dc.b    34,",6502",13,0
 at_cipsend:
         dc.b    "AT+CIPSEND=64",13,0
 at_cipclose:
