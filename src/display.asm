@@ -70,6 +70,7 @@ wd_units:
 ; Entry: D0.B = character
 ; -----------------------------------------------------------------------------
 print_char:
+        movem.l d1-d3,-(sp)           ; preserve caller counters across DOS Write
         move.b  d0,char_buffer
         move.l  _DOSBase,a6
         move.l  _stdout,d1
@@ -77,6 +78,7 @@ print_char:
         move.l  a0,d2
         moveq   #1,d3
         jsr     _LVOWrite(a6)
+        movem.l (sp)+,d1-d3
         rts
 
 ; -----------------------------------------------------------------------------
@@ -194,3 +196,4 @@ char_buffer:
 pos_buffer:
         ds.b    16
         even
+

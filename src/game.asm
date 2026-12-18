@@ -108,28 +108,42 @@ rh_done:
 
 ; -----------------------------------------------------------------------------
 ; Print card
-; Entry: D0.B = card code (rank*4 + suit)
+; Entry: D0.B = card code (RUBP suit in bits 7-6, rank in bits 5-0)
 ; -----------------------------------------------------------------------------
 print_card:
-        and.w   #$FF,d0
         move.w  d0,-(sp)
-
-        lsr.w   #2,d0
+        and.w   #$3F,d0
+        cmp.w   #2,d0
+        blo.s   pc_unknown
+        cmp.w   #14,d0
+        bhi.s   pc_unknown
         lea     ranks,a0
         move.b  0(a0,d0.w),d0
         bsr     print_char
 
         move.w  (sp)+,d0
-        and.w   #3,d0
-        bsr     print_suit
-        rts
+        and.w   #$FF,d0
+        lsr.w   #6,d0
+        bra.s   print_suit
+
+pc_unknown:
+        addq.l  #2,sp
+        moveq   #'?',d0
+        bsr     print_char
+        moveq   #'?',d0
+        bra     print_char
 
 ; -----------------------------------------------------------------------------
 ; Print suit
 ; Entry: D0.B = suit (0-3)
 ; -----------------------------------------------------------------------------
 print_suit:
-        and.w   #3,d0
+        and.w   #$FF,d0
+        cmp.w   #3,d0
+        bls.s   ps_valid
+        moveq   #'-',d0              ; no nomination ($FF)
+        bra     print_char
+ps_valid:
         lea     suits,a0
         move.b  0(a0,d0.w),d0
         bsr     print_char
@@ -193,7 +207,7 @@ cs_done:
         section data,data
 
 ranks:
-        dc.b    "A23456789TJQK"
+        dc.b    "??23456789TJQKA"
 suits:
         dc.b    "HDCS"
 
@@ -244,3 +258,4 @@ hand_cards:
 hand_selected:
         ds.b    20
         even
+
